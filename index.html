@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es" data-force="neutral">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#05080F">
+  <meta name="description" content="Prepara tu ingreso a las escuelas militares y navales de Ecuador con un horario académico diario, entrenamiento físico, práctica psicológica y seguimiento de documentos.">
+  <title>MaynerOps · Preparación integral</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%233b82f6' d='M20 2 2 34l18-10 18 10Z'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <script async id="supabase-sdk" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="datos.js"></script>
+  <script defer src="auth.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div id="root"><div class="loading" role="status">Abriendo MaynerOps…</div></div>
+  <template id="access">
+    <div class="gate">
+      <section class="cover" aria-label="MaynerOps">
+        <div class="brandSlot"></div>
+        <div class="story">
+          <div class="country"><i></i> Ecuador</div>
+          <h1>Tu preparación.<br><em>Tu misión.</em></h1>
+          <p>Plataforma de preparación integral para aspirantes a escuelas de formación militar y naval del Ecuador</p>
+          <ul id="benefits"></ul>
+        </div>
+      </section>
+      <main class="access">
+        <div class="loginCard">
+          <div class="tabs">
+            <button type="button">Iniciar sesión</button>
+            <button type="button">Crear cuenta</button>
+          </div>
+          <form id="auth" novalidate></form>
+        </div>
+      </main>
+    </div>
+  </template>
+  <template id="scheduleEditor">
+    <details class="scheduleEditor">
+      <summary>Ajustar horario</summary>
+      <p>Elige una hora de inicio y los minutos de cada sesión. El horario se repite todos los días. Cada repaso empieza al terminar el anterior.</p>
+      <div class="timeFields"></div>
+      <small role="status"></small>
+    </details>
+  </template>
+  <dialog id="editor" aria-labelledby="modalTitle"></dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <noscript>Activa JavaScript para utilizar MaynerOps.</noscript>
+</body>
+</html>
