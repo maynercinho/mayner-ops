@@ -28,10 +28,10 @@ Las imágenes pertenecen a sus respectivos titulares. Revisa los permisos de pub
 
 ## GitHub Pages
 
-1. Publica los cinco archivos de la raíz y la carpeta `assets/` juntos, respetando mayúsculas y minúsculas. Selecciona la raíz de la rama de publicación en **Settings → Pages**. La aplicación usa rutas relativas y no requiere compilación.
+1. Publica `index.html`, `styles.css`, `datos.js`, `auth.js`, `app.js`, `manifest.json`, `sw.js` y la carpeta `assets/` juntos, respetando mayúsculas y minúsculas. Selecciona la raíz de la rama de publicación en **Settings → Pages**. La aplicación usa rutas relativas y no requiere compilación.
 2. Activa HTTPS. En desarrollo usa localhost mediante Live Server. El GPS y el portapapeles requieren un contexto seguro. El GPS solo conserva distancia y duración. Si Android suspende la pestaña puede haber interrupciones.
 3. En Supabase, configura **Authentication → URL Configuration** con la URL pública completa de Pages, incluida la ruta del repositorio y la barra final. Añade el destino de confirmación y la URL de desarrollo a las URL permitidas. Para producción revisa la confirmación de correo, SMTP y los límites de registro.
-4. El cliente usa la clave publicable del proyecto en `auth.js`. Nunca incluyas claves secretas o de servicio en el repositorio. Las cuentas locales de la edición anterior no son cuentas de Supabase. No se transfieren contraseñas ni datos automáticamente.
+4. El cliente usa la clave publicable del proyecto en `auth.js`. Nunca incluyas claves secretas o de servicio en el repositorio. El esquema v1 de Supabase se migra al abrirlo. Las contraseñas no forman parte del progreso.
 5. Cada perfil se inicializa en la primera sesión autenticada. Si la confirmación está activa, esto ocurre después de verificar el correo. El JSON de progreso es la autoridad sobre el perfil actual. Auth conserva la elección inicial.
 
 ## Base de datos
@@ -61,11 +61,20 @@ commit;
 
 ## Sincronización y privacidad
 
-La caché `maynerops_v1_<uuid>` contiene progreso sin cifrar en el navegador. Usa un perfil de navegador privado en un equipo compartido. Evita guardar diagnósticos, documentos personales o secretos en las notas. Para conservar cambios sin red, vuelve a conectar el mismo dispositivo y espera a que indique **Guardado automático ✓** antes de borrar los datos del navegador.
+La caché `maynerops_v2_<uuid>` contiene progreso sin cifrar en el navegador. Usa un perfil de navegador privado en un equipo compartido. Evita guardar diagnósticos, documentos personales o secretos en las notas. Para conservar cambios sin red, vuelve a conectar el mismo dispositivo y espera a que indique **Guardado automático ✓** antes de borrar los datos del navegador.
 
-Cada copia pendiente contiene una instantánea completa. Al reconectar se conserva la más reciente según las marcas de tiempo, sin combinar campos. Mantén los relojes sincronizados y evita editar en paralelo desde dos dispositivos. El navegador puede cancelar peticiones al cerrar una pestaña. La caché permite reintentar al iniciar sesión otra vez. Hace falta conexión para abrir el sitio y autenticar una cuenta.
+El cliente lee la versión de la nube y compara con la base local. Un upsert que ignora duplicados inicializa la cuenta. Las actualizaciones requieren que coincidan tanto el usuario como el valor leído de `updated_at`. Al detectar otra versión, el cliente intenta una fusión a tres bandas por progreso y por registro. Si dos cambios son incompatibles, pausa el guardado y permite descargar el respaldo antes de escoger una versión completa. No edites en dos pestañas sin red, ya que comparten la misma caché local. La autenticación requiere conexión.
 
-El día se calcula en la zona horaria local. Cada materia conserva el tema asignado hasta el final del día. Los repasos se cuentan desde cada sesión completada, con intervalos de 3, 7 y 14 días. La lección psicológica o el quiz mixto suman un día a la racha, sin duplicarlo al completar ambos. El progreso académico incluye los siete bloques principales, los refuerzos adicionales y el quiz.
+El perfil activo anterior recibe el historial común de v1. Las listas de otras escuelas y los quizzes con especialidad identificable se separan por intento. El próximo guardado del usuario persiste el formato nuevo en la nube. La copia v1 se conserva por precaución. No abras clientes antiguos después de migrar.
 
-En **Requisitos → Documentos y Seguimiento**, las etapas, fechas, listas y notas se conservan por escuela. Solo se guardan los textos y estados de la lista, sin adjuntar archivos médicos o de identidad. Las metas son personales y editables. Contrasta requisitos y marcas con la convocatoria oficial de cada escuela.
+El día cambia a medianoche en Ecuador continental. El horario, los hábitos, el entrenamiento, los repasos y el expediente pertenecen al intento activo. Una marca, la lección o el quiz mixto suman una fecha. Los descansos previstos protegen la racha sin incrementarla. Los repasos se cuentan desde la sesión anterior en intervalos sucesivos de 3, 7 y 14 días.
 
+Los ocho escudos y las ocho portadas están presentes. Si falla una imagen, el escudo se sustituye por la sigla y la portada conserva el degradado. Los iconos para instalación reproducen el símbolo del favicon de la aplicación. El service worker solo guarda recursos públicos. Al cambiar las imágenes incrementa la versión de la caché en `sw.js`. Actualiza las versiones de CSS y JS también en la lista de instalación.
+
+## Fuentes y comprobaciones
+
+Revisa [el registro documental](documentos/README.md) antes de presentar una publicación como vigente. Las metas, prioridades y ejercicios son ayudas de práctica. Los PDF históricos de ESMIL y DIRNEA tienen su propia edición. Contrasta baremos, temarios, especialidades y requisitos con el llamamiento aplicable.
+
+Desde la raíz, ejecuta `node tests/catalog.js` con Node 22 o posterior. Para probar la interfaz localmente, inicia `python3 -m http.server 3000 --bind 127.0.0.1` y ejecuta `python3 tests/flow.py` con Playwright para Python y Chromium instalado. Puedes indicar el ejecutable con la variable `CHROMIUM`. Esta prueba usa un cliente en memoria y bloquea las llamadas de red externas. Las dependencias de pruebas no se necesitan para publicar la aplicación.
+
+Antes de publicar, valida registro y recuperación de sesión con cuentas de prueba en un entorno separado, incluidas las políticas de acceso cruzado. Comprueba GPS, bloqueo de pantalla y la instalación en dispositivos físicos.
